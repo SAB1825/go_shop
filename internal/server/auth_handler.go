@@ -76,3 +76,37 @@ func (s *Server) logout(c *gin.Context) {
 
 	utils.SuccessResponse(c, "Logout successful", nil)
 }
+
+func (s *Server) getProfile(c *gin.Context) {
+	userId := c.GetUint("user_id")
+
+	userService := services.NewUserService(s.db)
+	profile, err := userService.GetProfile(userId)
+
+	if err != nil {
+		utils.NotFoundResponse(c, "User not found")
+		return
+	}
+
+	utils.SuccessResponse(c, "Profile retreived successfully", profile)
+}
+
+func (s *Server) updateProfile(c *gin.Context) {
+	userId := c.GetUint("user_id")
+
+	var req dto.UpdateProfileRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		utils.BadRequestResponse(c, "invalid request data", err)
+		return
+	}
+
+	userService := services.NewUserService(s.db)
+	data, err := userService.UpdateProfile(userId, &req)
+	if err != nil {
+		utils.InternalServerErrorResponse(c, "Failed to update profile", err)
+		return
+	}
+
+	utils.SuccessResponse(c, "Successfully updated the profile", data)
+
+}

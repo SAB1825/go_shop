@@ -1,5 +1,7 @@
 .PHONY: help build run dev lint migrate-up migrate-down docs-generate
 
+MIGRATE ?= go run -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.19.1
+
 help:
 	@echo "Available commands:"
 	@echo "  make build       - Build the application"
@@ -40,10 +42,10 @@ docs-generate:
 	swag init -g cmd/api/main.go -o docs --parseDependency --parseInternal --exclude .git,docs,docker,db
 
 migrate-up:
-	migrate -path db/migrations -database "postgresql://postgres:password@localhost:5432/ecommerce_shop?sslmode=disable" up
+	$(MIGRATE) -path db/migrations -database "postgresql://postgres:password@localhost:5432/ecommerce_shop?sslmode=disable" up
 
 migrate-down:
-	migrate -path db/migrations -database "postgresql://postgres:password@localhost:5432/ecommerce_shop?sslmode=disable" down
+	$(MIGRATE) -path db/migrations -database "postgresql://postgres:password@localhost:5432/ecommerce_shop?sslmode=disable" down
 
 docker-up:
 	docker compose -f docker/docker-compose.yaml up -d
